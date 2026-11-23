@@ -1,7 +1,9 @@
 # LIFELINE
 
 > **“Your time. Your life. Visualized.”**  
-> A Personal Time Intelligence & Life Analytics Platform
+> A Personal Time Intelligence & Life Analytics Platform  
+> **Live Demo:** [https://thasan05.github.io/lifeline/](https://thasan05.github.io/lifeline/)  
+> **Repository:** [https://github.com/thasan05/lifeline](https://github.com/thasan05/lifeline)
 
 LIFELINE is an uncompromising, production-quality personal time-tracking and life analytics platform. It allows an individual to record their daily activities, understand how their time is distributed, and build a permanent visual history of their life.
 
