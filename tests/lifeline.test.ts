@@ -90,6 +90,7 @@ test("LIFELINE Test Suite: Core Invariants & Tracking Engine", async (t) => {
 
     // Verify only one active in database
     const active = getActiveActivity("default-user");
+    assert.ok(active);
     assert.equal(active.id, current.id);
   });
 
@@ -185,6 +186,7 @@ test("LIFELINE Test Suite: Core Invariants & Tracking Engine", async (t) => {
     assert.equal(journal.accomplishments, "Completed LIFELINE engine");
 
     const fetched = getJournalForDate("2026-11-23", "default-user");
+    assert.ok(fetched);
     assert.equal(fetched.accomplishments, "Completed LIFELINE engine");
   });
 

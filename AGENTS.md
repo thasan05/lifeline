@@ -57,9 +57,9 @@ daily_journals (id, user_id, journal_date, accomplishments, learnings, improveme
 
 ---
 
-## 4. Design Guidelines & Anti-Slop Enforcement
+## 4. Design Reference
 
 - **Palette:** Deep obsidian `#07080a`, dark surface `#0e1015`, elevated card `#13161f`, hairline borders `rgba(255, 255, 255, 0.08)`.
 - **Accents:** Emerald `#10b981` (active state), Cyan `#06b6d4`, Amber `#f59e0b`, Violet `#8b5cf6`, Rose `#f43f5e`.
-- **Absolute Bans:** No purple-to-cyan linear gradients, no cookie-cutter 3-card grids, no emoji UI icons, no fake counters or ungrounded statistics.
+- **Data:** No fake counters or ungrounded statistics.
 - **Timers:** Always calculate live elapsed duration via timestamp subtraction (`Date.now() - new Date(start_time).getTime()`), never by repeatedly incrementing a JavaScript variable by 1 second.
