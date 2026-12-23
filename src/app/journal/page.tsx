@@ -6,9 +6,10 @@ import { DailyJournal } from "@/lib/types";
 import { BookOpen, Calendar, Save, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { haptics } from "@/lib/haptics";
 import { dataService } from "@/lib/dataService";
+import { localDateKey } from "@/lib/localDay";
 
 export default function JournalPage() {
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [selectedDate, setSelectedDate] = useState(() => localDateKey());
   const [accomplishments, setAccomplishments] = useState("");
   const [learnings, setLearnings] = useState("");
   const [improvements, setImprovements] = useState("");
@@ -121,7 +122,7 @@ export default function JournalPage() {
             </button>
           </div>
 
-          {selectedDate === new Date().toISOString().split("T")[0] && (
+          {selectedDate === localDateKey() && (
             <span className="text-xs font-mono text-emerald-400 font-semibold px-2.5 py-1 rounded-md bg-emerald-950/40 border border-emerald-500/30">
               Today
             </span>
@@ -204,7 +205,7 @@ export default function JournalPage() {
               {savedSuccess ? (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
                   <CheckCircle2 className="w-4 h-4" />
-                  Journal entry saved permanently
+                  Journal entry saved in this browser
                 </span>
               ) : (
                 <span className="text-xs text-[var(--muted)]">Entries are archived per date.</span>

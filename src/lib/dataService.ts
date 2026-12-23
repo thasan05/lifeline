@@ -10,13 +10,8 @@ import {
 } from "./types";
 
 export const dataService = {
-  async getProfile(): Promise<{ profile: Profile; settings: ProjectSettings; isSupabaseConfigured: boolean }> {
-    const res = clientDb.getProfile();
-    const isSupabase = Boolean(
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("your-project.supabase.co")
-    );
-    return { ...res, isSupabaseConfigured: isSupabase };
+  async getProfile(): Promise<{ profile: Profile; settings: ProjectSettings }> {
+    return clientDb.getProfile();
   },
 
   async updateProfile(data: Partial<Profile> & Partial<ProjectSettings>): Promise<{ profile: Profile; settings: ProjectSettings }> {
@@ -120,8 +115,8 @@ export const dataService = {
     return clientDb.listJournals(limit);
   },
 
-  async getDashboardMetrics(userTimezone = "Asia/Dhaka"): Promise<DashboardMetrics> {
-    return clientDb.getDashboardMetrics(userTimezone);
+  async getDashboardMetrics(): Promise<DashboardMetrics> {
+    return clientDb.getDashboardMetrics();
   },
 
   async getHeatmapData(daysCount = 365): Promise<HeatmapItem[]> {

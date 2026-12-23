@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { ProjectAgeCounter } from "@/components/dashboard/ProjectAgeCounter";
 import { TimeStatsCards } from "@/components/dashboard/TimeStatsCards";
@@ -17,6 +18,7 @@ import { haptics } from "@/lib/haptics";
 import { dataService } from "@/lib/dataService";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [heatmap, setHeatmap] = useState<HeatmapItem[]>([]);
@@ -153,7 +155,7 @@ export default function DashboardPage() {
           <ActivityHeatmap
             heatmapData={heatmap}
             onSelectDate={(date) => {
-              window.location.href = `/timeline?date=${date}`;
+              router.push(`/timeline?date=${date}`);
             }}
           />
         </div>

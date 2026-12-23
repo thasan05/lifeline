@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { X, Clock, Calendar, Tag, AlertCircle } from "lucide-react";
 import { Category, Activity } from "@/lib/types";
 import { dataService } from "@/lib/dataService";
+import { localDateKey } from "@/lib/localDay";
 
 interface ManualActivityModalProps {
   isOpen: boolean;
@@ -41,16 +42,16 @@ export function ManualActivityModal({
       setDescription(activityToEdit.description || "");
 
       const s = new Date(activityToEdit.start_time);
-      setStartDate(s.toISOString().split("T")[0]);
+      setStartDate(localDateKey(s));
       setStartTime(s.toTimeString().slice(0, 5));
 
       if (activityToEdit.end_time) {
         const e = new Date(activityToEdit.end_time);
-        setEndDate(e.toISOString().split("T")[0]);
+        setEndDate(localDateKey(e));
         setEndTime(e.toTimeString().slice(0, 5));
       } else {
         const now = new Date();
-        setEndDate(now.toISOString().split("T")[0]);
+        setEndDate(localDateKey(now));
         setEndTime(now.toTimeString().slice(0, 5));
       }
     } else {
@@ -61,9 +62,9 @@ export function ManualActivityModal({
       setName("");
       setCategoryId(categories[0]?.id ?? "");
       setDescription("");
-      setStartDate(s.toISOString().split("T")[0]);
+      setStartDate(localDateKey(s));
       setStartTime(s.toTimeString().slice(0, 5));
-      setEndDate(e.toISOString().split("T")[0]);
+      setEndDate(localDateKey(e));
       setEndTime(e.toTimeString().slice(0, 5));
     }
   }, [activityToEdit, initialStartTime, initialEndTime, categories, isOpen]);
