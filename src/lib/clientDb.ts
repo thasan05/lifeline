@@ -8,6 +8,7 @@ import {
   TimelineBlock,
   HeatmapItem,
 } from "./types";
+import { localDateKey, startOfLocalDay } from "./localDay";
 
 const STORAGE_KEYS = {
   PROFILE: "lifeline_profile",
@@ -471,7 +472,7 @@ export const clientDb = {
     return journals.slice(0, limit);
   },
 
-  getDashboardMetrics(userTimezone = "Asia/Dhaka"): DashboardMetrics {
+  getDashboardMetrics(): DashboardMetrics {
     this.init();
     const { settings } = this.getProfile();
     const now = new Date();
@@ -489,14 +490,10 @@ export const clientDb = {
       ? Math.max(0, Math.floor((nowMs - new Date(activeActivity.start_time).getTime()) / 1000))
       : 0;
 
-    const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: userTimezone }).format(now);
-    const todayStartUtc = new Date(`${todayStr}T00:00:00Z`);
-
-    const dayOfWeek = (now.getUTCDay() + 6) % 7;
-    const weekStartUtc = new Date(nowMs - dayOfWeek * 86400000);
-    weekStartUtc.setUTCHours(0, 0, 0, 0);
-
-    const monthStartUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const todayStr = localDateKey(now);
+    const todayStart = startOfLocalDay(now);
+    const weekStart = startOfLocalDay(now, -((now.getDay() + 6) % 7));
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
     const allActivities = getItem<Activity[]>(STORAGE_KEYS.ACTIVITIES, []);
     const categories = this.listCategories();
@@ -524,19 +521,19 @@ export const clientDb = {
 
       totalTrackedSeconds += duration;
 
-      if (actEnd >= todayStartUtc.getTime()) {
-        const overlapStart = Math.max(actStart, todayStartUtc.getTime());
+      if (actEnd >= todayStart.getTime()) {
+        const overlapStart = Math.max(actStart, todayStart.getTime());
         const overlapDuration = Math.max(0, Math.floor((actEnd - overlapStart) / 1000));
         todayTrackedSeconds += overlapDuration;
       }
 
-      if (actEnd >= weekStartUtc.getTime()) {
-        const overlapStart = Math.max(actStart, weekStartUtc.getTime());
+      if (actEnd >= weekStart.getTime()) {
+        const overlapStart = Math.max(actStart, weekStart.getTime());
         thisWeekTrackedSeconds += Math.max(0, Math.floor((actEnd - overlapStart) / 1000));
       }
 
-      if (actEnd >= monthStartUtc.getTime()) {
-        const overlapStart = Math.max(actStart, monthStartUtc.getTime());
+      if (actEnd >= monthStart.getTime()) {
+        const overlapStart = Math.max(actStart, monthStart.getTime());
         thisMonthTrackedSeconds += Math.max(0, Math.floor((actEnd - overlapStart) / 1000));
       }
 
@@ -556,7 +553,7 @@ export const clientDb = {
       catData.count += 1;
     }
 
-    const todayElapsedSeconds = Math.min(86400, Math.max(0, Math.floor((nowMs - todayStartUtc.getTime()) / 1000)));
+    const todayElapsedSeconds = Math.min(86400, Math.max(0, Math.floor((nowMs - todayStart.getTime()) / 1000)));
     const untrackedSecondsToday = Math.max(0, todayElapsedSeconds - todayTrackedSeconds);
 
     const categoryDistribution = Array.from(categoryMap.values())
@@ -574,7 +571,7 @@ export const clientDb = {
     const todayActivities = allActivities.filter((act) => {
       const actStart = new Date(act.start_time).getTime();
       const actEnd = act.end_time ? new Date(act.end_time).getTime() : nowMs;
-      return actEnd >= todayStartUtc.getTime() && actStart < todayStartUtc.getTime() + 86400000;
+      return actEnd >= todayStart.getTime() && actStart < todayStart.getTime() + 86400000;
     });
 
     const todayTimeline: TimelineBlock[] = [];
@@ -585,11 +582,11 @@ export const clientDb = {
       const actStart = new Date(act.start_time).getTime();
       const actEnd = act.end_time ? new Date(act.end_time).getTime() : nowMs;
 
-      const clampedStart = Math.max(actStart, todayStartUtc.getTime());
-      const clampedEnd = Math.min(actEnd, todayStartUtc.getTime() + 86400000);
+      const clampedStart = Math.max(actStart, todayStart.getTime());
+      const clampedEnd = Math.min(actEnd, todayStart.getTime() + 86400000);
 
-      const startMinute = Math.floor((clampedStart - todayStartUtc.getTime()) / 60000);
-      const endMinute = Math.ceil((clampedEnd - todayStartUtc.getTime()) / 60000);
+      const startMinute = Math.floor((clampedStart - todayStart.getTime()) / 60000);
+      const endMinute = Math.ceil((clampedEnd - todayStart.getTime()) / 60000);
       const durationMinutes = Math.max(1, endMinute - startMinute);
 
       todayTimeline.push({
@@ -611,9 +608,9 @@ export const clientDb = {
     const weeklyOverview = [];
     const daysOfWeek = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     for (let i = 0; i < 7; i++) {
-      const dayStart = new Date(weekStartUtc.getTime() + i * 86400000);
-      const dayEnd = new Date(dayStart.getTime() + 86400000);
-      const dateStr = dayStart.toISOString().split("T")[0];
+      const dayStart = startOfLocalDay(weekStart, i);
+      const dayEnd = startOfLocalDay(weekStart, i + 1);
+      const dateStr = localDateKey(dayStart);
       const isToday = dateStr === todayStr;
 
       let dayTracked = 0;
@@ -671,8 +668,7 @@ export const clientDb = {
     const dailyMap = new Map<string, { seconds: number; count: number }>();
 
     for (let i = daysCount - 1; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 86400000);
-      const dateStr = d.toISOString().split("T")[0];
+      const dateStr = localDateKey(startOfLocalDay(now, -i));
       dailyMap.set(dateStr, { seconds: 0, count: 0 });
     }
 
@@ -680,7 +676,7 @@ export const clientDb = {
     for (const act of allActivities) {
       const actStart = new Date(act.start_time);
       const actEndMs = act.end_time ? new Date(act.end_time).getTime() : nowMs;
-      const dateStr = actStart.toISOString().split("T")[0];
+      const dateStr = localDateKey(actStart);
 
       if (dailyMap.has(dateStr)) {
         const entry = dailyMap.get(dateStr)!;
@@ -721,24 +717,18 @@ export const clientDb = {
     let endMs = nowMs;
 
     if (range === "today") {
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      startMs = today.getTime();
+      startMs = startOfLocalDay(now).getTime();
     } else if (range === "yesterday") {
-      const yesterday = new Date(nowMs - 86400000);
-      yesterday.setUTCHours(0, 0, 0, 0);
-      startMs = yesterday.getTime();
-      endMs = startMs + 86400000;
+      startMs = startOfLocalDay(now, -1).getTime();
+      endMs = startOfLocalDay(now).getTime();
     } else if (range === "7d") {
       startMs = nowMs - 7 * 86400000;
     } else if (range === "30d") {
       startMs = nowMs - 30 * 86400000;
     } else if (range === "month") {
-      const m = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-      startMs = m.getTime();
+      startMs = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     } else if (range === "year") {
-      const y = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
-      startMs = y.getTime();
+      startMs = new Date(now.getFullYear(), 0, 1).getTime();
     } else if (range === "all") {
       startMs = 0;
     }
@@ -789,10 +779,10 @@ export const clientDb = {
       catData.seconds += duration;
       catData.count += 1;
 
-      const day = new Date(act.start_time).getUTCDay();
+      const day = new Date(act.start_time).getDay();
       weekdayTotals[day] += duration;
 
-      const dStr = new Date(act.start_time).toISOString().split("T")[0];
+      const dStr = localDateKey(new Date(act.start_time));
       dailyTotals.set(dStr, (dailyTotals.get(dStr) || 0) + duration);
 
       const actName = act.name.trim();

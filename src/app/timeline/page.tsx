@@ -42,8 +42,8 @@ export default function TimelinePage() {
         dataService.listActivities({
           search: searchQuery || undefined,
           categoryId: selectedCategory !== "all" ? selectedCategory : undefined,
-          startDate: selectedDateFilter ? `${selectedDateFilter}T00:00:00Z` : undefined,
-          endDate: selectedDateFilter ? `${selectedDateFilter}T23:59:59Z` : undefined,
+          startDate: selectedDateFilter ? `${selectedDateFilter}T00:00:00` : undefined,
+          endDate: selectedDateFilter ? `${selectedDateFilter}T23:59:59` : undefined,
           limit: 200,
         }),
         dataService.listCategories(),
@@ -55,12 +55,13 @@ export default function TimelinePage() {
     setIsLoading(false);
   }, [searchQuery, selectedCategory, selectedDateFilter]);
 
+  // The link's date only sets the first filter, so that it can be changed or cleared
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const dateParam = urlParams.get("date");
-    if (dateParam) {
-      setSelectedDateFilter(dateParam);
-    }
+    const dateParam = new URLSearchParams(window.location.search).get("date");
+    if (dateParam) setSelectedDateFilter(dateParam);
+  }, []);
+
+  useEffect(() => {
     loadActivities();
   }, [loadActivities]);
 

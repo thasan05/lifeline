@@ -43,7 +43,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
   const [activeElapsed, setActiveElapsed] = useState(0);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [isSupabase, setIsSupabase] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Load initial profile & theme
@@ -87,7 +86,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     try {
       const data = await dataService.getProfile();
       setProfile(data.profile);
-      setIsSupabase(data.isSupabaseConfigured);
       if (data.profile?.theme && !localStorage.getItem("lifeline-theme")) {
         const t = data.profile.theme === "light" ? "light" : "dark";
         setTheme(t);
@@ -202,7 +200,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between text-xs px-2 text-[var(--muted)]">
             <span className="flex items-center gap-1.5 text-[11px]">
               <Database className="w-3 h-3 text-emerald-500" />
-              {isSupabase ? "Supabase Cloud" : "Server SQLite"}
+              Saved in this browser
             </span>
             <button
               onClick={toggleTheme}

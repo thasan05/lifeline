@@ -39,10 +39,11 @@ export function parseNaturalLanguageActivity(
     const endMinutes = parseTimeToMinutes(timeStr2);
 
     if (startMinutes !== null && endMinutes !== null) {
-      // If end time is earlier than start time, assume next day or PM
+      // "from 9 to 5": the end is in the afternoon
       let finalEndMinutes = endMinutes;
-      if (finalEndMinutes <= startMinutes && !timeStr2.toLowerCase().includes("am") && !timeStr2.toLowerCase().includes("pm")) {
-        finalEndMinutes += 12 * 60; // assume PM
+      const hasMeridiem = /am|pm/i.test(timeStr2);
+      if (finalEndMinutes <= startMinutes && !hasMeridiem && finalEndMinutes + 12 * 60 > startMinutes) {
+        finalEndMinutes += 12 * 60;
       }
 
       const startDate = new Date(referenceDate);
@@ -50,6 +51,12 @@ export function parseNaturalLanguageActivity(
 
       const endDate = new Date(referenceDate);
       endDate.setHours(Math.floor(finalEndMinutes / 60), finalEndMinutes % 60, 0, 0);
+
+      // "from 11 PM to 7 AM" crosses midnight. It ended today if that time has passed, else tomorrow.
+      if (endDate <= startDate) {
+        if (endDate <= referenceDate) startDate.setDate(startDate.getDate() - 1);
+        else endDate.setDate(endDate.getDate() + 1);
+      }
 
       const durationMinutes = Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / 60000));
 

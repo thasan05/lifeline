@@ -41,8 +41,8 @@ export default function AnalyticsPage() {
     try {
       const data = await dataService.getAnalytics(
         range,
-        customStart ? `${customStart}T00:00:00Z` : undefined,
-        customEnd ? `${customEnd}T23:59:59Z` : undefined
+        customStart ? `${customStart}T00:00:00` : undefined,
+        customEnd ? `${customEnd}T23:59:59` : undefined
       );
       setAnalytics(data);
     } catch {}

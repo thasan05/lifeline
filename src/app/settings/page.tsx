@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   FileJson,
   FileSpreadsheet,
-  Copy,
 } from "lucide-react";
 import { haptics } from "@/lib/haptics";
 
@@ -37,7 +36,6 @@ const TIMEZONES = [
 export default function SettingsPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [settings, setSettings] = useState<ProjectSettings | null>(null);
-  const [isSupabase, setIsSupabase] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [timezone, setTimezone] = useState("Asia/Dhaka");
   const [theme, setTheme] = useState<"dark" | "light" | "system">("dark");
@@ -45,7 +43,6 @@ export default function SettingsPage() {
   const [timeFormat, setTimeFormat] = useState<"12h" | "24h">("24h");
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
-  const [copiedSql, setCopiedSql] = useState(false);
 
   useEffect(() => {
     loadSettings();
@@ -56,7 +53,6 @@ export default function SettingsPage() {
       const d = await dataService.getProfile();
       setProfile(d.profile);
       setSettings(d.settings);
-      setIsSupabase(d.isSupabaseConfigured);
       setDisplayName(d.profile.display_name || "");
       setTimezone(d.profile.timezone || "Asia/Dhaka");
       setTheme(d.profile.theme || "dark");
@@ -91,13 +87,6 @@ export default function SettingsPage() {
   const handleExport = (format: "json" | "csv") => {
     haptics.playClick("subtle");
     dataService.exportData(format);
-  };
-
-  const copyMigrationInstructions = () => {
-    const text = `See supabase/migrations/20261123_init_lifeline.sql in repository root to run complete production migrations on Supabase.`;
-    navigator.clipboard.writeText(text);
-    setCopiedSql(true);
-    setTimeout(() => setCopiedSql(false), 2500);
   };
 
   return (
@@ -264,46 +253,16 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* Database Architecture Status */}
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-card)] p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
-              <Database className="w-4 h-4 text-emerald-500" />
-              Database Engine Status
-            </h3>
-            <span
-              className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold border ${
-                isSupabase
-                  ? "bg-emerald-950/40 border-emerald-500/40 text-emerald-400"
-                  : "bg-zinc-800 border-zinc-700 text-zinc-300"
-              }`}
-            >
-              {isSupabase ? "Supabase PostgreSQL Connected" : "Server-Side Persistent SQLite Active"}
-            </span>
-          </div>
-
+        {/* Where the data lives */}
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-card)] p-6 shadow-sm space-y-3">
+          <h3 className="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
+            <Database className="w-4 h-4 text-emerald-500" />
+            Where your data is stored
+          </h3>
           <p className="text-xs text-[var(--muted)]">
-            {isSupabase
-              ? "Your application is currently connected to Supabase PostgreSQL with full Row Level Security (RLS) enforcement."
-              : "LIFELINE is running on its native server-side persistent engine (lifeline.db), guaranteeing data durability across restarts and page refreshes. Ready to connect to Supabase PostgreSQL at any time."}
+            Everything is stored only in this browser, on this device. It does not sync, and clearing
+            the site data deletes it for good. Export a JSON backup regularly.
           </p>
-
-          <div className="p-4 rounded-xl bg-[var(--surface-elevated)] border border-[var(--line)] space-y-3">
-            <div className="flex items-center justify-between text-xs font-semibold text-[var(--foreground)]">
-              <span>Supabase Production Migration SQL</span>
-              <button
-                onClick={copyMigrationInstructions}
-                className="flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>{copiedSql ? "Path Copied!" : "Copy Migration Path"}</span>
-              </button>
-            </div>
-            <p className="text-[11px] text-[var(--muted)]">
-              SQL migrations with partial unique indexes, RLS policies, and table constraints are
-              available at <code className="text-emerald-400 font-mono">supabase/migrations/20261123_init_lifeline.sql</code>.
-            </p>
-          </div>
         </div>
       </div>
     </AppShell>

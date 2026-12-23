@@ -29,15 +29,14 @@ LIFELINE strictly differentiates between four core time metrics:
 - **Data Visualizations:** Recharts (Interactive Donut distribution, 7-day Monday–Sunday bar chart) & bespoke SVG visualizers (24-hour proportional day timeline, 365-day GitHub-style heatmap)
 - **Haptics:** Web Audio API micro-interaction acoustics on activity start, stop, and switch
 - **Iconography:** Lucide React (vector only; zero emoji as UI icons)
-- **Database & Persistence:**
-  - **Production:** Supabase PostgreSQL with Row Level Security (RLS) policies and partial unique index constraints (`one_active_activity_per_user`).
-  - **Server Persistence Engine:** Native Node.js `node:sqlite` server-side database (`lifeline.db`) providing zero-config persistence, atomic transactions, and relational integrity.
+- **Storage:** the browser's `localStorage` (`src/lib/clientDb.ts`), on one device only. Clearing the site data deletes it, so export a JSON backup regularly.
+- **Not connected yet:** a Supabase migration with Row Level Security (`supabase/migrations`), and a `node:sqlite` engine with API handlers (`src/lib/db`, `src/server-api`). The published static site uses neither.
 
 ---
 
 ## 3. Database Schema
 
-All migrations are located in [`supabase/migrations/20261123_init_lifeline.sql`](supabase/migrations/20261123_init_lifeline.sql):
+The planned Supabase schema is in [`supabase/migrations/20261123_init_lifeline.sql`](supabase/migrations/20261123_init_lifeline.sql):
 
 ```sql
 -- Profiles
@@ -84,7 +83,8 @@ daily_journals (id, user_id, journal_date, accomplishments, learnings, improveme
 
 ```bash
 # Clone and enter directory
-cd BulletTanvir
+git clone https://github.com/thasan05/lifeline.git
+cd lifeline
 
 # Install dependencies
 npm install
@@ -93,17 +93,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Connecting Supabase (Optional for Cloud Deployment)
-1. Create a Supabase project at [supabase.com](https://supabase.com).
-2. Copy `supabase/migrations/20261123_init_lifeline.sql` into the Supabase SQL Editor and execute.
-3. Add your credentials to `.env.local`:
-   ```bash
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-   ```
-4. Restart your Next.js server. The application will detect Supabase and connect seamlessly.
+Open [http://localhost:3000/lifeline](http://localhost:3000/lifeline) in your browser.
 
 ---
 
